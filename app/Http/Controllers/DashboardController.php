@@ -12,6 +12,10 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        if ($user?->isSuperAdmin()) {
+            return redirect()->route('sa.courses.index');
+        }
+
         if ($user && $user->hasBackofficeAccess()) {
             return redirect()->route('admin.dashboard');
         }

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\AccountDeletionRequestController as AdminAccountDeletionRequestController;
@@ -94,6 +94,14 @@ Route::post('/assistir/whatsapp/confirmar', [PublicLessonController::class, 'ver
 Route::post('/assistir/{course:slug}/aulas/{lesson}/concluir', [PublicLessonController::class, 'complete'])
     ->name('public.lessons.complete');
 
+Route::get('/estudar/{course:slug}/aulas', [\App\Http\Controllers\StudyController::class, 'lessons'])->name('study.lessons');
+Route::get('/estudar/{course:slug}/certificado', [\App\Http\Controllers\StudyController::class, 'certificate'])->name('study.certificate');
+Route::get('/estudar/{course:slug}', [\App\Http\Controllers\StudyController::class, 'home'])->name('study.home');
+Route::get('/estudar/{course:slug}/apostilas', [\App\Http\Controllers\StudyController::class, 'index'])->name('study.materials');
+Route::get('/estudar/{course:slug}/apostilas/{material}', [\App\Http\Controllers\StudyController::class, 'reader'])->name('study.reader');
+Route::get('/estudar/{course:slug}/apostilas/{material}/arquivo', [\App\Http\Controllers\StudyController::class, 'file'])->name('study.file');
+Route::get('/estudar/{course:slug}/apostilas/{material}/baixar', [\App\Http\Controllers\StudyController::class, 'download'])->name('study.download');
+Route::post('/estudar/{course:slug}/apostilas/{material}/progresso', [\App\Http\Controllers\StudyController::class, 'save'])->name('study.progress');
 // --- Autenticação ---
 // Formulário de login (visitante)
 Route::middleware('guest')->group(function (): void {
@@ -138,7 +146,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::put('users/{id}', [SuperAdminUserController::class, 'update'])->name('users.update');
             Route::delete('users/{id}', [SuperAdminUserController::class, 'destroy'])->name('users.destroy');
 
-            Route::get('courses', [SuperAdminCourseController::class, 'index'])->name('courses.index');
+            Route::get('courses', [SuperAdminCourseController::class, 'index'])->middleware(\App\Http\Middleware\HandleAdminInertia::class)->name('courses.index');
             Route::get('courses/{id}/edit', [SuperAdminCourseController::class, 'edit'])->name('courses.edit');
             Route::put('courses/{id}', [SuperAdminCourseController::class, 'update'])->name('courses.update');
             Route::delete('courses/{id}', [SuperAdminCourseController::class, 'destroy'])->name('courses.destroy');
@@ -177,6 +185,13 @@ Route::middleware(['auth'])->group(function (): void {
                 Route::get('courses/{course}/edit', [CourseController::class, 'edit'])->name('courses.edit');
                 // Edita módulos do curso
                 Route::get('courses/{course}/modules', [CourseController::class, 'editModules'])->name('courses.modules.edit');
+                Route::get('courses/{course}/apostilas', [\App\Http\Controllers\MaterialAdminController::class, 'index'])->name('courses.materials');
+                Route::post('courses/{course}/apostilas/config', [\App\Http\Controllers\MaterialAdminController::class, 'settings'])->name('courses.materials.settings');
+                Route::post('courses/{course}/apostilas/secao', [\App\Http\Controllers\MaterialAdminController::class, 'section'])->name('courses.materials.section');
+                Route::delete('courses/{course}/apostilas/secao/{section}', [\App\Http\Controllers\MaterialAdminController::class, 'deleteSection'])->name('courses.materials.section.delete');
+                Route::post('courses/{course}/apostilas', [\App\Http\Controllers\MaterialAdminController::class, 'save'])->name('courses.materials.save');
+                Route::get('courses/{course}/apostilas/{material}/preview', [\App\Http\Controllers\MaterialAdminController::class, 'preview'])->name('courses.materials.preview');
+                Route::delete('courses/{course}/apostilas/{material}', [\App\Http\Controllers\MaterialAdminController::class, 'delete'])->name('courses.materials.delete');
                 // Atualiza curso (POST porque usa formulário)
                 Route::post('courses/{course}', [CourseController::class, 'update'])->name('courses.update.post');
                 // Exclui curso

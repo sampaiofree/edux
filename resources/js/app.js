@@ -1042,3 +1042,7 @@ window.EduxStudentBusy = {
     hide: hideStudentActionOverlay,
     queueHide: queueStudentActionOverlayHide,
 };
+
+import { initMaterialReader } from './material-reader';
+document.addEventListener('DOMContentLoaded', initMaterialReader);
+document.addEventListener('livewire:navigated', initMaterialReader);

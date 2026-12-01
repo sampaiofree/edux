@@ -17,7 +17,7 @@ class Dashboard extends Component
 
     public string $search = '';
     public string $status = 'all';
-    public string $viewMode = 'cards';
+    public string $viewMode = 'list';
     public string $importSearch = '';
     public int $perPage = 5;
     public bool $importModalOpen = false;
@@ -27,7 +27,7 @@ class Dashboard extends Component
     protected $queryString = [
         'search' => ['except' => ''],
         'status' => ['except' => 'all'],
-        'viewMode' => ['except' => 'cards', 'as' => 'view'],
+        'viewMode' => ['except' => 'list', 'as' => 'view'],
     ];
 
     public function updatingSearch(): void
@@ -134,7 +134,7 @@ class Dashboard extends Component
     private function normalizedViewMode(): string
     {
         if (! in_array($this->viewMode, ['cards', 'list'], true)) {
-            $this->viewMode = 'cards';
+            $this->viewMode = 'list';
         }
 
         return $this->viewMode;

@@ -2,7 +2,7 @@
     use App\Models\PaymentWebhookLink as PaymentWebhookLinkModel;
 @endphp
 
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Novo Link de Webhook')
 

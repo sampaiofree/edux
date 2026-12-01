@@ -127,6 +127,7 @@
 
                     <!-- A├º├Áes do Usu├írio -->
                     <div class="flex items-center gap-2">
+                        @if (isset($course) && request()->routeIs('learning.courses.*'))<a href="{{ route('dashboard') }}" aria-label="Início" class="text-white text-2xl">⌂</a>@endif
                         <!-- ├ìcone Notifica├º├Áes com Badge -->
                         <a
                             href="{{ route('learning.notifications.index') }}"
@@ -175,7 +176,12 @@
         @include('partials.tracking.first-party')
         @stack('scripts')
         @unless ($hideBottomNav)
-            <x-student-bottom-nav :active="$navActive" />
+            @if (isset($course) && request()->routeIs('learning.courses.*'))
+                <x-study.navigation :course="$course" />
+                <div class="h-20" aria-hidden="true"></div>
+            @else
+                <x-student-bottom-nav :active="$navActive" />
+            @endif
         @endunless
 
         <div

@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response as InertiaResponse;
 
 class CourseController extends Controller
 {
@@ -20,7 +22,7 @@ class CourseController extends Controller
         private readonly CourseTenantTransferService $courseTenantTransferService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): InertiaResponse
     {
         $search = trim((string) $request->query('search', ''));
         $status = (string) $request->query('status', 'all');
@@ -57,10 +59,32 @@ class CourseController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('sa.courses.index', [
+        $courses->getCollection()->transform(fn ($course) => [
+            'id' => $course->id,
+            'title' => $course->title,
+            'slug' => $course->slug,
+            'status' => $course->status,
+            'owner' => $course->owner?->name,
+            'school' => $course->systemSetting?->escola_nome ?: $course->systemSetting?->domain,
+            'domain' => $course->systemSetting?->domain,
+            'edit_url' => route('sa.courses.edit', $course->id),
+            'delete_url' => route('sa.courses.destroy', $course->id),
+        ]);
+
+        return Inertia::render('Courses', [
             'courses' => $courses,
             'search' => $search,
             'status' => $status,
+            'navigation' => [
+                ['label' => 'Cursos', 'url' => route('sa.courses.index')],
+                ['label' => 'Escolas', 'url' => route('sa.tenants.index')],
+                ['label' => 'Usuários', 'url' => route('sa.users.index')],
+                ['label' => 'Matrículas', 'url' => route('sa.enrollments.index')],
+                ['label' => 'Logs', 'url' => route('sa.logs.index')],
+                ['label' => 'Admin da escola', 'url' => route('admin.dashboard')],
+            ],
+            'userName' => $request->user()->preferredName(),
+            'logoutUrl' => route('logout'),
         ]);
     }
 

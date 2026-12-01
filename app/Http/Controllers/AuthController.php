@@ -82,9 +82,9 @@ class AuthController extends Controller
 
         $user = $request->user();
         $authenticatedVia = $tenantAuthenticated ? 'tenant' : 'super_admin';
-        $defaultRoute = $user && $user->hasBackofficeAccess()
-            ? route('admin.dashboard')
-            : route('dashboard');
+        $defaultRoute = $user?->isSuperAdmin()
+            ? route('sa.courses.index')
+            : ($user && $user->hasBackofficeAccess() ? route('admin.dashboard') : route('dashboard'));
 
         Log::info('auth.login.success', array_merge(
             $this->requestLogContext($request, $credentials, $systemSetting),

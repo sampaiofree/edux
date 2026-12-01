@@ -82,3 +82,9 @@ Sempre que eu mandar uma tela, página, componente ou arquivo antigo do front-en
 👉 **Simplifique a interface.**
 👉 **Use minha identidade visual do EduX.**
 
+
+### Upload de apostilas
+
+O tamanho máximo de cada PDF é 20 MB. Configure o PHP usado pelo servidor web com `upload_max_filesize=20M` e `post_max_size=25M` (o POST inclui também os campos do formulário). Se houver proxy ou servidor web com limite próprio, configure-o para pelo menos 25 MB. Reinicie o PHP-FPM após alterar a configuração. A validação da aplicação continua limitando cada PDF a 20 MB.
+
+A validação do PDF usa o `pdfinfo` do Poppler. Em instalações fora dos diretórios padrão, defina `PDFINFO_PATH` no `.env` com o caminho absoluto para o executável.

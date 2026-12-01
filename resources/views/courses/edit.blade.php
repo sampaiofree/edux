@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Editar curso')
 
@@ -38,6 +38,7 @@
                     📚 módulos e aulas
                 </a>
                 @if ($user->hasAdminPrivileges())
+                    <a href="{{ route('courses.materials', $course) }}" class="edux-btn">📖 Gerenciar apostilas</a>
                     <a href="{{ route('courses.final-test.edit', $course) }}" class="edux-btn  ">
                         🧠 Gerenciar teste final
                     </a>

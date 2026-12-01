@@ -156,6 +156,27 @@ class Course extends Model
         return $this->hasMany(CourseCheckout::class);
     }
 
+    public function studyCheckoutPrices(): \Illuminate\Support\Collection
+    {
+        if ($this->status !== 'published') {
+            return collect();
+        }
+
+        return $this->checkouts()
+            ->where('is_active', true)
+            ->orderBy('price')
+            ->get(['checkout_url', 'price'])
+            ->filter(function (CourseCheckout $checkout): bool {
+                $url = trim((string) $checkout->checkout_url);
+
+                return filter_var($url, FILTER_VALIDATE_URL) !== false
+                    && in_array(strtolower(parse_url($url, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true);
+            })
+            ->pluck('price')
+            ->unique()
+            ->values();
+    }
+
     public function paymentProductMappings(): HasMany
     {
         return $this->hasMany(PaymentProductMapping::class);
